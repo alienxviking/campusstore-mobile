@@ -1,10 +1,21 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
 import { colors } from '@/constants/theme';
+import { categories, Category } from '@/data/categories';
+import { showAlert } from '@/utils/showAlert';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // No category screen yet, so just show which card was tapped
+  function handleCategoryPress(category: Category) {
+    showAlert(category.name, 'You picked this category. Products are coming soon.');
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -30,25 +41,42 @@ export default function HomeScreen() {
           Campus Essentials, <Text style={styles.orangeText}>One Walk Away</Text>
         </Text>
 
-        {/* Search box (not connected to state yet) */}
+        {/* Controlled search box: the text always comes from searchQuery */}
         <View style={styles.searchBox}>
           <Ionicons name="search" size={18} color={colors.muted} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search notebooks, snacks, bottles..."
             placeholderTextColor={colors.muted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
+          {searchQuery.length > 0 && (
+            <Pressable
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              style={styles.clearButton}>
+              <Ionicons name="close" size={16} color="#fff" />
+            </Pressable>
+          )}
         </View>
+
+        {searchQuery.trim() !== '' && (
+          <Text style={styles.searchPreview}>
+            Searching for: <Text style={styles.orangeText}>{searchQuery.trim()}</Text>
+          </Text>
+        )}
 
         {/* Store status: three small tiles in a row */}
         <Text style={styles.sectionTitle}>Store Status</Text>
         <View style={styles.statRow}>
           <View style={styles.statTile}>
             <View style={styles.statIcon}>
-              <Ionicons name="sunny-outline" size={16} color={colors.orange} />
+              <Ionicons name="grid-outline" size={16} color={colors.orange} />
             </View>
-            <Text style={styles.statValue}>8 AM</Text>
-            <Text style={styles.statLabel}>Opens at</Text>
+            <Text style={styles.statValue}>{categories.length}</Text>
+            <Text style={styles.statLabel}>Categories</Text>
           </View>
           <View style={styles.statTile}>
             <View style={styles.statIcon}>
@@ -84,12 +112,18 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Category section (cards come in the next update) */}
+        {/* Category section */}
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.sectionIntro}>
           Stationery for lectures, snacks for late-night labs, bottles for the walk to class and
           little things that make a hostel room feel like home.
         </Text>
+
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -190,6 +224,20 @@ const styles = StyleSheet.create({
     fontSize: 15,
     outlineWidth: 0, // hides the browser focus ring on web
   },
+  clearButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.orange,
+  },
+  searchPreview: {
+    color: colors.muted,
+    fontSize: 14,
+    marginTop: 10,
+    marginLeft: 16,
+  },
 
   // Sections
   sectionTitle: {
@@ -278,5 +326,12 @@ const styles = StyleSheet.create({
     color: colors.orange,
     fontSize: 14,
     fontWeight: '600',
+  },
+
+  // Category grid
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
 });

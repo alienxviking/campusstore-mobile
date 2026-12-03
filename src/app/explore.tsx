@@ -4,6 +4,32 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/constants/theme';
 
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+type Step = {
+  icon: IconName;
+  title: string;
+  text: string;
+};
+
+const steps: Step[] = [
+  {
+    icon: 'grid-outline',
+    title: 'Browse by category',
+    text: 'Pick a category on Home to see everything the store keeps in that section.',
+  },
+  {
+    icon: 'pricetags-outline',
+    title: 'Check price and pack size',
+    text: 'Every item shows its price in rupees and how much you get in one pack.',
+  },
+  {
+    icon: 'walk-outline',
+    title: 'Pick it up at Block C',
+    text: 'The store is on the ground floor of Block C and stays open from 8 AM to 11 PM.',
+  },
+];
+
 export default function ExploreScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -13,44 +39,18 @@ export default function ExploreScreen() {
           How <Text style={styles.orangeText}>CampusStore</Text> Works
         </Text>
 
-        <View style={styles.card}>
-          <View style={styles.iconCircle}>
-            <Ionicons name="grid-outline" size={20} color="#fff" />
+        {steps.map((step, index) => (
+          <View key={step.title} style={styles.card}>
+            <View style={styles.iconCircle}>
+              <Ionicons name={step.icon} size={20} color="#fff" />
+            </View>
+            <View style={styles.cardText}>
+              <Text style={styles.stepNumber}>Step {index + 1}</Text>
+              <Text style={styles.cardTitle}>{step.title}</Text>
+              <Text style={styles.cardBody}>{step.text}</Text>
+            </View>
           </View>
-          <View style={styles.cardText}>
-            <Text style={styles.stepNumber}>Step 1</Text>
-            <Text style={styles.cardTitle}>Browse by category</Text>
-            <Text style={styles.cardBody}>
-              Pick a category on Home to see everything the store keeps in that section.
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.iconCircle}>
-            <Ionicons name="pricetags-outline" size={20} color="#fff" />
-          </View>
-          <View style={styles.cardText}>
-            <Text style={styles.stepNumber}>Step 2</Text>
-            <Text style={styles.cardTitle}>Check price and pack size</Text>
-            <Text style={styles.cardBody}>
-              Every item shows its price in rupees and how much you get in one pack.
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.iconCircle}>
-            <Ionicons name="walk-outline" size={20} color="#fff" />
-          </View>
-          <View style={styles.cardText}>
-            <Text style={styles.stepNumber}>Step 3</Text>
-            <Text style={styles.cardTitle}>Pick it up at Block C</Text>
-            <Text style={styles.cardBody}>
-              The store is on the ground floor of Block C and stays open from 8 AM to 11 PM.
-            </Text>
-          </View>
-        </View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );

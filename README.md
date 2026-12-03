@@ -24,3 +24,14 @@ Scan the QR code with Expo Go, or press `w` to open it in the browser.
 - `ScrollView` with the "Shop by Category" title and intro text
 - Floating rounded tab bar for Home / Explore; Explore explains how the store works
 - All styles in `StyleSheet.create`; removed the Expo template demo files
+
+### Assignment 2 - Interactive home + data-driven categories
+- Search is now a controlled `TextInput` (`searchQuery` with `useState`, `value` + `onChangeText`)
+- An orange clear (✕) button shows only when the box has text
+- "Searching for: ..." preview shows when the trimmed text is not empty (no filtering yet)
+- `src/data/categories.ts` exports the `Category` type and 6 campus categories
+- `src/components/CategoryCard.tsx` is a reusable card that takes `category` and an `onPress` callback
+- Home renders the cards with `categories.map` in a 2-column `flexWrap` grid
+- Tapping a card shows an alert with that category's name. `src/utils/showAlert.ts` uses the browser alert on web because `Alert.alert` does nothing there
+- The first status tile now shows `categories.length`
+- Explore steps now come from a typed array rendered with `map`
