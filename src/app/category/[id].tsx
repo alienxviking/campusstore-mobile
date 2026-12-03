@@ -3,8 +3,11 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { colors } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { Product, products } from '@/data/products';
+import { showAlert } from '@/utils/showAlert';
 
 export default function CategoryScreen() {
   // Read the id from the URL, e.g. /category/snacks -> "snacks"
@@ -13,6 +16,13 @@ export default function CategoryScreen() {
 
   // find() gives back one matching category, or undefined if the id is wrong
   const category = categories.find((item) => item.id === id);
+
+  // filter() gives back every product whose categoryId matches this screen's id
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  function handleAdd(product: Product) {
+    showAlert('Cart coming soon', `${product.name} can be added once the cart is ready.`);
+  }
 
   // 1) The id does not match any category -> "Category not found"
   if (!category) {
@@ -38,7 +48,7 @@ export default function CategoryScreen() {
     );
   }
 
-  // 2) The category exists -> show its name and a placeholder
+  // 2) The category exists -> show its products
   return (
     <SafeAreaView style={styles.safeArea}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
@@ -62,15 +72,17 @@ export default function CategoryScreen() {
             <Text style={styles.smallText}>Pick up at</Text>
             <Text style={styles.infoPlace}>Block C counter</Text>
           </View>
+          <View style={styles.countPill}>
+            <Text style={styles.countText}>{categoryProducts.length} items</Text>
+          </View>
         </View>
 
-        {/* Placeholder until products are added */}
-        <View style={styles.placeholder}>
-          <Ionicons name="cube-outline" size={32} color={colors.orange} />
-          <Text style={styles.placeholderTitle}>Products coming next</Text>
-          <Text style={styles.messageText}>
-            Items in {category.name} will show up here in the next update.
-          </Text>
+        <Text style={styles.sectionTitle}>Available Items</Text>
+
+        <View style={styles.grid}>
+          {categoryProducts.map((product) => (
+            <ProductCard key={product.id} product={product} onAdd={handleAdd} />
+          ))}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -87,6 +99,11 @@ const styles = StyleSheet.create({
     maxWidth: 600,
     alignSelf: 'center',
     padding: 20,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   flexOne: {
     flex: 1,
@@ -146,22 +163,23 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
-
-  // Placeholder
-  placeholder: {
-    alignItems: 'center',
-    marginTop: 26,
-    padding: 28,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+  countPill: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: colors.orangeSoft,
   },
-  placeholderTitle: {
+  countText: {
+    color: colors.orange,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  sectionTitle: {
     color: colors.text,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
-    marginTop: 10,
+    marginTop: 26,
+    marginBottom: 12,
   },
 
   // Category not found

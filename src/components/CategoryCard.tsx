@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/constants/theme';
 import { Category } from '@/data/categories';
+import { products } from '@/data/products';
 
 type Props = {
   category: Category;
@@ -10,6 +11,9 @@ type Props = {
 };
 
 export default function CategoryCard({ category, onPress }: Props) {
+  // How many products belong to this category
+  const itemCount = products.filter((product) => product.categoryId === category.id).length;
+
   return (
     <Pressable
       onPress={() => onPress(category)}
@@ -23,7 +27,7 @@ export default function CategoryCard({ category, onPress }: Props) {
           <Text style={styles.name} numberOfLines={1}>
             {category.name}
           </Text>
-          <Text style={styles.count}>Tap to browse</Text>
+          <Text style={styles.count}>{itemCount} items</Text>
         </View>
         <View style={styles.arrow}>
           <Ionicons name="arrow-forward" size={14} color="#fff" />

@@ -45,3 +45,13 @@ Scan the QR code with Expo Go, or press `w` to open it in the browser.
 - The screen has its own header: a round back button (`router.dismissTo('/')`), a small orange label and the category name
 - "Products coming next" placeholder card
 - An unknown id such as `/category/999` shows a "Category not found" screen with a button back to Home
+
+### Assignment 4 - Product data and reusable cards
+- `src/data/products.ts` exports the `Product` type and 14 campus products across 5 categories
+- Each product's `categoryId` matches a real `Category.id`; `price` is a number and the ₹ sign is added in the UI
+- `src/components/ProductCard.tsx` takes `product` and a typed `onAdd(product)` callback and shows the image, name (max 2 lines), pack size, price and an orange ADD button
+- The category screen uses `products.filter(p => p.categoryId === id)` and renders the cards with `ScrollView` + `map`
+- The info card shows how many items the category has, and each category card on Home shows its item count
+- The second status tile on Home now shows `products.length`
+- ADD shows a "Cart coming soon" alert with that product's name (no cart state)
+- Unknown category ids still show "Category not found"

@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryCard from '@/components/CategoryCard';
 import { colors } from '@/constants/theme';
 import { categories, Category } from '@/data/categories';
+import { products } from '@/data/products';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -81,10 +82,10 @@ export default function HomeScreen() {
           </View>
           <View style={styles.statTile}>
             <View style={styles.statIcon}>
-              <Ionicons name="walk-outline" size={16} color={colors.orange} />
+              <Ionicons name="pricetags-outline" size={16} color={colors.orange} />
             </View>
-            <Text style={styles.statValue}>2 min</Text>
-            <Text style={styles.statLabel}>From hostel</Text>
+            <Text style={styles.statValue}>{products.length}</Text>
+            <Text style={styles.statLabel}>Products</Text>
           </View>
           <View style={styles.statTile}>
             <View style={styles.statIcon}>
