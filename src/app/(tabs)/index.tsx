@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,14 +7,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CategoryCard from '@/components/CategoryCard';
 import { colors } from '@/constants/theme';
 import { categories, Category } from '@/data/categories';
-import { showAlert } from '@/utils/showAlert';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
+  const router = useRouter();
 
-  // No category screen yet, so just show which card was tapped
+  // Open the one dynamic category screen, passing the tapped category's id
   function handleCategoryPress(category: Category) {
-    showAlert(category.name, 'You picked this category. Products are coming soon.');
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   }
 
   return (

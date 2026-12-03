@@ -35,3 +35,13 @@ Scan the QR code with Expo Go, or press `w` to open it in the browser.
 - Tapping a card shows an alert with that category's name. `src/utils/showAlert.ts` uses the browser alert on web because `Alert.alert` does nothing there
 - The first status tile now shows `categories.length`
 - Explore steps now come from a typed array rendered with `map`
+
+### Assignment 3 - Category navigation
+- Root `src/app/_layout.tsx` is now a `Stack`; the Home / Explore tabs moved to `src/app/(tabs)/_layout.tsx`
+- One dynamic screen, `src/app/category/[id].tsx`, handles every category
+- Home calls `router.push({ pathname: '/category/[id]', params: { id } })` instead of showing an alert
+- The category screen reads `id` with `useLocalSearchParams` and looks it up with `categories.find`
+- `Stack.Screen` title is set with `category?.name ?? 'Category'`
+- The screen has its own header: a round back button (`router.dismissTo('/')`), a small orange label and the category name
+- "Products coming next" placeholder card
+- An unknown id such as `/category/999` shows a "Category not found" screen with a button back to Home
