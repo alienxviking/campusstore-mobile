@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -48,43 +48,58 @@ export default function CategoryScreen() {
     );
   }
 
-  // 2) The category exists -> show its products
+  // 2) The category exists -> show its products in a 2-column FlatList
   return (
     <SafeAreaView style={styles.safeArea}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
-      <ScrollView contentContainerStyle={styles.listContent}>
-        <Pressable
-          onPress={() => router.dismissTo('/')}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
-        </Pressable>
+      <FlatList
+        data={categoryProducts}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View>
+            <Pressable
+              onPress={() => router.dismissTo('/')}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
+              <Ionicons name="chevron-back" size={22} color={colors.text} />
+            </Pressable>
 
-        <Text style={styles.label}>Category</Text>
-        <Text style={styles.title}>{category.name}</Text>
+            <Text style={styles.label}>Category</Text>
+            <Text style={styles.title}>{category.name}</Text>
 
-        {/* Small info card about this category */}
-        <View style={styles.infoCard}>
-          <Image source={{ uri: category.image }} style={styles.infoImage} />
-          <View style={styles.flexOne}>
-            <Text style={styles.smallText}>Pick up at</Text>
-            <Text style={styles.infoPlace}>Block C counter</Text>
+            {/* Small info card about this category */}
+            <View style={styles.infoCard}>
+              <Image source={{ uri: category.image }} style={styles.infoImage} />
+              <View style={styles.flexOne}>
+                <Text style={styles.smallText}>Pick up at</Text>
+                <Text style={styles.infoPlace}>Block C counter</Text>
+              </View>
+              <View style={styles.countPill}>
+                <Text style={styles.countText}>{categoryProducts.length} items</Text>
+              </View>
+            </View>
+
+            <Text style={styles.sectionTitle}>Available Items</Text>
           </View>
-          <View style={styles.countPill}>
-            <Text style={styles.countText}>{categoryProducts.length} items</Text>
+        }
+        ListEmptyComponent={
+          // 3) The category exists but has no products yet
+          <View style={styles.emptyBox}>
+            <Ionicons name="file-tray-outline" size={32} color={colors.orange} />
+            <Text style={styles.emptyTitle}>Nothing on the shelf yet</Text>
+            <Text style={styles.messageText}>
+              {category.name} is a real category, but the store has not stocked any items in it
+              yet. Check back after the next delivery.
+            </Text>
           </View>
-        </View>
-
-        <Text style={styles.sectionTitle}>Available Items</Text>
-
-        <View style={styles.grid}>
-          {categoryProducts.map((product) => (
-            <ProductCard key={product.id} product={product} onAdd={handleAdd} />
-          ))}
-        </View>
-      </ScrollView>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -100,9 +115,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: 20,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  row: {
     justifyContent: 'space-between',
   },
   flexOne: {
@@ -180,6 +193,22 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginTop: 26,
     marginBottom: 12,
+  },
+
+  // Empty category
+  emptyBox: {
+    alignItems: 'center',
+    padding: 28,
+    borderRadius: 20,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  emptyTitle: {
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: '700',
+    marginTop: 10,
   },
 
   // Category not found

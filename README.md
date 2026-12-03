@@ -13,6 +13,91 @@ npx expo start
 
 Scan the QR code with Expo Go, or press `w` to open it in the browser.
 
+## Screenshots
+
+| Home | Search preview | Category (FlatList) |
+| --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Search](docs/screenshots/search.png) | ![Stationery](docs/screenshots/stationery.png) |
+
+| Empty category | Unknown category | Explore tab |
+| --- | --- | --- |
+| ![Empty](docs/screenshots/merch.png) | ![Not found](docs/screenshots/404.png) | ![Explore](docs/screenshots/explore.png) |
+
+## Navigation flow
+
+```
+Root Stack (src/app/_layout.tsx)
+├── (tabs)                      tab bar, no stack header
+│   ├── Home      /             search + category grid
+│   └── Explore   /explore      how the store works
+└── category/[id]  /category/:id  pushed on top of the tabs, has a round back button
+
+Home --tap category card--> router.push('/category/[id]', { id })
+category/[id] --back button--> router.dismissTo('/') --> Home
+category/999 --"Back to Home"--> router.replace('/')
+```
+
+## Folder structure
+
+```
+src/
+  app/
+    _layout.tsx          root Stack
+    (tabs)/
+      _layout.tsx        Home / Explore tabs
+      index.tsx          Home screen
+      explore.tsx        Explore screen
+    category/
+      [id].tsx           one dynamic screen for every category
+  components/
+    CategoryCard.tsx     reusable category tile
+    ProductCard.tsx      reusable product card
+  constants/
+    theme.ts             colours (charcoal + one orange accent)
+  data/
+    categories.ts        Category type + 6 categories
+    products.ts          Product type + 14 products
+  utils/
+    showAlert.ts         Alert on phone, browser alert on web
+```
+
+## TypeScript models
+
+```ts
+type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+type Product = {
+  id: string;
+  categoryId: string; // points to Category.id
+  name: string;
+  price: number;      // rupees, ₹ added in the UI
+  quantity: string;   // pack size, e.g. "750 ml"
+  image: string;
+};
+```
+
+`categories.find(...)` is used for the category because the screen needs exactly one match.
+`products.filter(...)` is used for products because a category can have many.
+
+## Test scenarios
+
+| # | Steps | Expected |
+| --- | --- | --- |
+| 1 | Open the app | Home shows header, location, search, hero and 6 category cards |
+| 2 | Type " gel pens " in search | Clear button appears and "Searching for: gel pens" is shown |
+| 3 | Press the clear button | Text and preview disappear |
+| 4 | Tap each category | Correct title in the header and only that category's products |
+| 5 | Check every category's products | No product appears in the wrong category (each `categoryId` matches) |
+| 6 | Tap ADD on a product | Alert "Cart coming soon" with that product's name |
+| 7 | Open Campus Merch | Valid category with 0 products shows "Nothing on the shelf yet" |
+| 8 | Open `/category/999` | Different "Category not found" view, no crash |
+| 9 | Press the round back button on a category | Returns to Home with tabs visible |
+| 10 | Switch to Explore and back | Tabs work, Home search text is kept |
+
 ## Milestones
 
 ### Assignment 1 - Static home shell
@@ -55,3 +140,11 @@ Scan the QR code with Expo Go, or press `w` to open it in the browser.
 - The second status tile on Home now shows `products.length`
 - ADD shows a "Cart coming soon" alert with that product's name (no cart state)
 - Unknown category ids still show "Category not found"
+
+### Assignment 5 - FlatList catalog and final polish
+- The category screen now uses a `FlatList` with `data`, `renderItem`, `keyExtractor={(item) => item.id}` and `numColumns={2}`
+- `columnWrapperStyle` keeps two cards per row; the header (back button, title, info card) is the `ListHeaderComponent`
+- `ListEmptyComponent` explains that a valid category (Campus Merch) has no products yet
+- An unknown id still shows the separate "Category not found" view
+- Screens use `SafeAreaView` so nothing sits under the notch or home bar
+- README now has the navigation flow, folder tree, models, test scenarios and screenshots
